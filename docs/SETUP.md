@@ -49,9 +49,10 @@ EIGENAI_WALLET_ADDRESS=0x...
 
 # Optional
 AGENT_SERVER_API_KEY=...       # Process endpoint protection
-NEYNAR_API_KEY=...             # Farcaster bot
-NEYNAR_SIGNER_UUID=...         # Farcaster signer
-FARCASTER_BOT_FID=...          # Bot FID
+# Retired. The Farcaster bot is not part of the product. Leave unset.
+# NEYNAR_API_KEY=
+# NEYNAR_SIGNER_UUID=
+# FARCASTER_BOT_FID=
 ```
 
 ### Web (`.env.local`)
@@ -238,7 +239,7 @@ curl -s https://agent.gitsplits.thisyearnofear.com/health
 | Issue | Solution |
 |-------|----------|
 | Agent won't start | Run `npm run build`, check env vars |
-| Farcaster failed | Verify Neynar keys and signer UUID |
+| Neynar / Farcaster errors in logs | Expected if those env vars are unset. The bot is retired; ignore it or leave the keys empty. |
 | GitHub errors | Check App install on target repos |
 | NEAR errors | Verify account balance and contract ID |
 | Contract deploy fails | Use Dockerized cargo-near on Hetzner |

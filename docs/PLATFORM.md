@@ -1,165 +1,32 @@
-# GitSplits Platform Vision
+# GitSplits Platform
 
-## Current: GitSplits Core
-
-User-initiated application for compensating open source contributors via Farcaster and web interface.
-
-```
-User → @gitsplits → Analyze repo → Pay contributors (with optional approval)
-```
-
-**What:** Pay open source contributors
-**Why:** Fair compensation, transparent splits
-**Input:** GitHub repo URL
-**Output:** Payment distribution
-**Interface:** Farcaster + Web UI
-
-**Current State:** All operations require explicit user commands. Approval workflows are available for sensitive operations (create, pay).
-
----
-
-## Expanded: Verifiable Compute Platform
-
-EigenCompute-powered agents for sensitive operations that require trust.
-
-### Use Case 2: Private Code Review
-
-**What:** Security audit without exposing code  
-**Why:** Teams need audits but can't share IP  
-**Input:** Private codebase upload  
-**Output:** Audit report (backdoors, exploits)  
-**Interface:** Web UI
-
-**Flow:**
-1. User uploads private codebase to web UI
-2. Code encrypted and sent to EigenCompute TEE
-3. Security agent analyzes for vulnerabilities
-4. Audit report generated
-5. Code never leaves TEE, no human sees it
-
-### Use Case 3: Continuous Security Agent
-
-**What:** Ongoing security monitoring  
-**Why:** Continuous audits without IP exposure  
-**Input:** Codebase + update stream  
-**Output:** Security alerts, reports  
-**Interface:** API + Dashboard
-
-**Features:**
-- GitHub integration (private repos)
-- Automated scans on every commit
-- Alert system for new vulnerabilities
-- Compliance reporting
-
----
-
-## Shared Infrastructure
-
-All use cases share:
+GitSplits is the control plane an OSPO uses to run a dependency-weighted funding
+program inside procurement. UiPath Maestro is the orchestrator in this repo.
+The sponsor's accounts-payable rail is the system of record for the money.
 
 ```
-┌─────────────────────────────────────────┐
-│         EigenCloud EigenCompute          │
-│  - TEE container with attestation        │
-│  - Chain signatures for verification     │
-│  - AVS backing for slashing              │
-└─────────────────────────────────────────┘
-                   │
-    ┌──────────────┼──────────────┐
-    ▼              ▼              ▼
-┌────────┐    ┌────────┐    ┌────────┐
-│GitSplits│    │Private │    │Security│
-│ Agent   │    │Reviewer│    │ Agent  │
-│         │    │        │    │        │
-│Farcaster│    │Web UI  │    │API     │
-│interface│    │upload  │    │access  │
-└────────┘    └────────┘    └────────┘
+Sponsor → Maestro Case → analysis → vendor master → approval → payout instruction → receipt
 ```
 
----
+**What:** Annual retainers for projects and named maintainers, sized by dependency usage and criticality.
+**Who buys it:** OSPO plus procurement. Maintainers are payees, not customers.
+**How money moves:** ACH, wire, Open Collective, or Polar. A wallet rail runs only when the payee record asks for it.
 
-## Hybrid Sovereign Architecture
+The Farcaster bot, the `@gitsplits pay` chat, and the private-code-review TEE marketplace are retired. They are not on the roadmap.
 
-To achieve the vision of a "Verifiable Sovereign Agent" while leveraging the unique strengths of different TEE providers, GitSplits employs a **Hybrid "Brain + Muscle" Architecture**.
+## What the case already specifies
 
-This approach solves the incompatibility between `dstack` (required for Shade Agents) and `EigenCompute` (required for EigenAI) by splitting the agent into two specialized roles.
+- Intake, repo analysis, verification, sanctions, tiered approval, allocation, payout, reconciliation.
+- T0 only when the amount is a small renewal and `payee_onboarded` is true.
+- A first payment routes to finance and compliance.
+- Optional controller tools for a NEAR split registry and Ping Pay / HOT Pay when a payee selects that rail.
 
-### 1. The Controller (Phala + Shade)
-**"The Sovereign CEO"**
+See `docs/HACKATHON.md` for the buyer, the tiers, and the commercial model.
 
-*   **Role:** Identity, Governance, & Treasury.
-*   **Infrastructure:** Phala Network (native `dstack` support).
-*   **Responsibilities:**
-    *   **Identity:** Holds the verifiable "code identity" (via `dstack` Quote).
-    *   **Treasury:** Manages funds on NEAR and EVM chains via **Chain Signatures**.
-    *   **Signer:** The only entity authorized to sign financial transactions.
-    *   **Orchestrator:** Delegates heavy compute tasks to the Worker.
+## Next
 
-### 2. The Worker (EigenCompute)
-**"The Intelligent Employee"**
-
-*   **Role:** Heavy Compute, Data Indexing, & AI Inference.
-*   **Infrastructure:** EigenCompute TEE.
-*   **Responsibilities:**
-    *   **GitHub Indexing:** Fetches and processes thousands of commits.
-    *   **EigenAI Inference:** Uses the deTERMinal grant to run verifiable LLM inference.
-    *   **Attestation:** Signs analysis reports with its TEE-injected key.
-
----
-
-## Workflow Protocol
-
-1.  **Request:** User asks `@gitsplits` (The Controller) to split funds for `owner/repo`.
-2.  **Delegation:** Controller verifies the request and dispatches a job to the Worker.
-3.  **Execution:** Worker (Eigen) wakes up:
-    *   Scrapes GitHub data.
-    *   Calls EigenAI for "Fair Split" analysis.
-    *   Generates a JSON Report: `{ "alice": 60, "bob": 40 }`.
-    *   **Signs** the report with its Eigen-injected private key.
-4.  **Verification:** Controller (Phala) receives the signed report.
-    *   Verifies the signature against the known "Worker Whitelist" in the smart contract.
-5.  **Settlement:** Controller uses **Chain Signatures** to distribute funds to contributors.
-
----
-
-## Roadmap
-
-### Phase 1: GitSplits Core ✅ (Complete)
-**Deliverables:**
-- ✅ Intent-based agent framework
-- ✅ Farcaster integration
-- ✅ GitHub analysis via GitHub App
-- ✅ NEAR contract for splits
-- ✅ EigenCloud TEE deployment
-
-### Phase 2: Hybrid Sovereign Migration (Current)
-**Goal:** Split the monolith into Controller/Worker roles to enable true sovereignty.
-
-**Tasks:**
-1.  **Refactor Agent Codebase:**
-    *   Consolidate logic into a single modular repo.
-    *   Implement `MODE=controller` (Phala) and `MODE=worker` (Eigen).
-2.  **Deploy Controller (Phala):**
-    *   Integrate `dstack` for identity.
-    *   Connect to NEAR Chain Signatures.
-3.  **Downgrade Worker (Eigen):**
-    *   Remove direct payment logic.
-    *   Expose "Signed Analysis" endpoint.
-4.  **Bridge Contract:**
-    *   Add `verify_worker` logic to the main contract.
-
-### Phase 3: Marketplace & Expansion (Q3 2026)
-**Goal:** Open the platform for other agents.
-
-**Agents:**
-- `gitsplits` - Contributor compensation
-- `private-reviewer` - Security audits (Worker-heavy)
-- `security-guardian` - Continuous monitoring
-
----
-
-## Resources
-
-- [Shade Agents Documentation](https://docs.near.org/ai/shade-agents/getting-started/introduction)
-- [Chain Signatures](https://docs.near.org/concepts/abstraction/chain-signatures)
-- [EigenCompute](https://eigencloud.xyz/)
+1. **Sponsor portal** — open a Maestro case from this Next.js app.
+2. **Dependency and CMDB criticality** — grade retainers by usage, not by commit share.
+3. **AP-rail payouts as the default instruction** — ACH, wire, Open Collective, Polar, with receipt capture.
+4. **Payee payment advice** — history tied to the case, suitable for the maintainer's tax filing.
+5. **Multi-sponsor pooling** — one payout cycle, each sponsor's share attributed on the case.

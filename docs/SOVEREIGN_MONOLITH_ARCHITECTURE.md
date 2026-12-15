@@ -1,5 +1,10 @@
 # GitSplits "Sovereign Monolith" Architecture
 
+> **Status:** historical settlement design. The product is the Maestro funding
+> control plane in `docs/HACKATHON.md`. This document describes the optional
+> TEE path the controller can use when a payee selects a wallet rail. The
+> Farcaster bot is retired and is not an intake path.
+
 ## Overview
 To achieve true agentic sovereignty, high performance, and an intuitive user experience, GitSplits employs a **Sovereign Monolith** architecture. By consolidating the agent code onto a single TEE (Phala Network) and utilizing EigenAI as a stateless REST API, we eliminate middleman servers, reduce latency, and maximize verifiability.
 
@@ -36,7 +41,7 @@ Because the Phala TEE has limited resources (cannot easily host massive models l
 
 ## 3. Communication Workflow
 
-1.  **Request:** A user triggers a split request via Farcaster, GitHub, or the Web UI.
+1.  **Request:** A sponsor opens a Maestro funding case (email, web form, or Slack). The Farcaster bot is retired and is not an intake path.
 2.  **Indexing:** The **Agent** (in Phala) securely fetches the repository commits directly.
 3.  **Analysis:** The **Agent** sends the sanitized commit data to the **EigenAI API**.
 4.  **Verification:** EigenAI returns the split recommendation + a cryptographic signature. The Agent verifies this signature.

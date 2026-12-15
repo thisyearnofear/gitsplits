@@ -1,9 +1,10 @@
 # GitSplits Enterprise OSS Funding — Maestro Case Definition
 #
 # Target: UiPath AgentHack Track 1 (Maestro Case).
-# Scope: dynamic, exception-heavy orchestration of a sponsor funding an
-#        open-source repository, with verification, compliance, payout,
-#        and TEE-attested reconciliation.
+# Scope: the funding control plane. A sponsor case sizes a retainer, checks
+#        vendor-master onboarding, runs sanctions and tiered approval, then
+#        issues a payout instruction. A wallet rail is optional. T0 is a
+#        renewal to a payee already on file, never a first payment.
 #
 # Mapping convention:
 #   stages[].tasks[].action.type → maps to a Maestro task action.
@@ -21,9 +22,10 @@ case:
   key: oss_funding_request
   name: "OSS Funding Request"
   description: >-
-    Sponsor-driven case for paying open-source contributors on a specific
-    repository. Handles verification gaps, sanctions checks, payout failures,
-    and produces a TEE-attested audit trail.
+    Sponsor-driven case for funding a project or named maintainer. Checks
+    vendor-master onboarding, sanctions, and tiered approval, then records
+    a payout instruction and receipt. A wallet rail runs only when the
+    payee record asks for one.
   sla:
     target_completion_hours: 72
     escalation_after_hours: 96
@@ -31,34 +33,38 @@ case:
   # ------------------------------------------------------------------
   # Autonomy profile — what the agents decide vs. what humans own
   # ------------------------------------------------------------------
-  # The Approval Routing Agent picks reviewers using these tiers. Small
-  # amounts run end-to-end without human intervention; only the high-impact
-  # decisions and exceptions surface to Action Center. This matches the
-  # AgentHack guidance: "use agents autonomously where appropriate, while
-  # ensuring humans remain accountable for high-impact decisions."
+  # The Approval Routing Agent picks reviewers using these tiers. T0 is a
+  # renewal to a payee already in the vendor master. A first payment is
+  # always human, regardless of amount. This matches the AgentHack guidance:
+  # agents run where appropriate, humans stay accountable for high-impact
+  # decisions.
   autonomy_tiers:
-    - tier: "T0 - fully autonomous"
+    - tier: "T0 - renewal"
       criteria:
         amount_usd: "<= 500"
+        payee_onboarded: true
         risk_flags_max_severity: "info"
         sponsor_tier_required: "internal | customer"
       flow: >-
-        Intake → Repo Analysis → Verification Check → (no compliance gate) →
-        Split Creation → Payout → Reconciliation. Humans only see the case
-        if it falls into an exception lane (sanctions hit, payout failed,
-        dispute raised).
+        Intake → Repo Analysis → Verification Check → vendor-master lookup →
+        (no new human approval) → Payout instruction → Reconciliation.
+        Humans only see the case if it falls into an exception lane.
     - tier: "T1 - finance approval"
       criteria:
         amount_usd: "501 - 5,000"
-        risk_flags_max_severity: "warning"
+        payee_onboarded: true
+        risk_flags_max_severity: "info"
       flow: >-
         Finance approver in Action Center (24h SLA). One approver, one signature.
     - tier: "T2 - finance + compliance"
       criteria:
         amount_usd: "5,001 - 25,000"
+        payee_onboarded: false
         risk_flags_severity_any: "warning"
       flow: >-
-        Finance + compliance approvers in parallel. Both must approve.
+        Finance + compliance in parallel. A first payment (payee not in the
+        vendor master) lands here even under $500, because beneficiary
+        onboarding is the compliance work.
     - tier: "T3 - finance + compliance + exec sponsor"
       criteria:
         amount_usd: "> 25,000"
@@ -68,6 +74,7 @@ case:
         Three-approver chain with exec sponsor as the final signature.
   always_human:
     - "Any sanctions screening hit (compliance_blocked exception lane)"
+    - "Any first payment to a payee not yet in the vendor master (forced to T2)"
     - "Any contributor-raised dispute (dispute_raised exception lane)"
     - "Any payout that fails after the retry budget (payout_failed exception lane)"
 
@@ -79,7 +86,8 @@ case:
     - { key: sponsor_email,       type: string,  required: true,  source: intake }
     - { key: repo_url,            type: string,  required: true,  source: intake }
     - { key: requested_amount,    type: number,  required: true,  source: intake }
-    - { key: requested_token,     type: string,  required: true,  source: intake, default: "USDC" }
+    - { key: requested_token,     type: string,  required: true,  source: intake, default: "USD" }
+    - { key: payee_onboarded,     type: boolean, source: stage:compliance_approval }
     - { key: sponsor_context,     type: string,  required: false, source: intake }
     - { key: contributors_raw,    type: json,    source: stage:repo_analysis }
     - { key: insight_recommendation, type: json, source: stage:repo_analysis }
@@ -212,10 +220,9 @@ case:
     - key: compliance_approval
       name: "Compliance & Approval"
       description: >-
-        Sanctions screening always runs. Whether a human approves depends on
-        the autonomy tier — small low-risk requests skip the Action Center
-        task entirely (tier T0); larger or risk-flagged requests are routed
-        to the appropriate approvers.
+        Sanctions screening always runs. T0 auto-approves only a renewal:
+        amount within tier, no risk flags, sanctions clear, and
+        payee_onboarded is true. A first payment is routed to humans.
       tasks:
         - key: sanctions_screen
           name: "Sanctions screening"
@@ -223,23 +230,35 @@ case:
             type: api_workflow
             ref: sanctions_screen
           inputs:
-            wallets: "{{fields.verification.verified}}"
+            payees: "{{fields.verification.verified}}"
           outputs:
             - field: compliance_decision.sanctions
+        - key: vendor_master_lookup
+          name: "Check vendor master"
+          action:
+            type: api_workflow
+            ref: lookup_vendor_master
+          inputs:
+            githubUsernames: "{{fields.insight_recommendation.recommended_allocation[*].github_username}}"
+            sponsor_id: "{{case.sponsor_id}}"
+          outputs:
+            - field: payee_onboarded
         - key: routing
-          name: "Pick approvers (or none, if T0)"
+          name: "Pick approvers (or none, if T0 renewal)"
+          depends_on: [vendor_master_lookup]
           action:
             type: agent_builder
             ref: approval_routing_agent
           inputs:
             amount_usd: "{{case.requested_amount}}"
             risk_flags: "{{case.risk_flags}}"
+            payee_onboarded: "{{case.payee_onboarded}}"
           outputs:
             - field: compliance_decision.approvers
             - field: compliance_decision.autonomy_tier
         - key: finance_approval
           name: "Finance / compliance approval"
-          condition: "fields.compliance_decision.autonomy_tier != 'T0'"
+          condition: "fields.compliance_decision.autonomy_tier != 'T0' || fields.payee_onboarded != true"
           depends_on: [sanctions_screen, routing]
           action:
             type: action_center
@@ -250,15 +269,15 @@ case:
             - field: compliance_decision.outcome
             - field: compliance_decision.approver_notes
         - key: auto_approve_t0
-          name: "Auto-approve (T0 fast path)"
-          condition: "fields.compliance_decision.autonomy_tier == 'T0' && fields.compliance_decision.sanctions.hits.length == 0"
+          name: "Auto-approve (T0 renewal)"
+          condition: "fields.compliance_decision.autonomy_tier == 'T0' && fields.payee_onboarded == true && fields.compliance_decision.sanctions.hits.length == 0"
           depends_on: [sanctions_screen, routing]
           action:
             type: system
             kind: set_field
           inputs:
             outcome: "approved"
-            approver_notes: "Auto-approved per autonomy tier T0 (amount <= $500, no risk flags, sanctions cleared)."
+            approver_notes: "Auto-approved per autonomy tier T0 (renewal <= $500, payee already in the vendor master, no risk flags, sanctions cleared)."
           outputs:
             - field: compliance_decision.outcome
             - field: compliance_decision.approver_notes
@@ -272,7 +291,7 @@ case:
 
     - key: split_creation
       name: "Split Creation"
-      description: "Write the approved allocation to the NEAR split contract."
+      description: "Record the approved allocation. The controller may mirror it to the optional NEAR split registry when a wallet rail is selected."
       tasks:
         - key: lookup_existing
           name: "Check for existing split"
@@ -301,10 +320,10 @@ case:
 
     - key: payout_execution
       name: "Payout Execution"
-      description: "Distribute to verified eligible contributors and store pending claims for the rest."
+      description: "Issue the payout instruction on the sponsor AP rail. The controller distribute endpoint runs a wallet rail only when the payee record requests one. Unverified payees become pending claims."
       tasks:
         - key: distribute
-          name: "Distribute funds via Ping Pay / HOT Pay"
+          name: "Issue payout instruction"
           action:
             type: api_workflow
             ref: distribute_payout

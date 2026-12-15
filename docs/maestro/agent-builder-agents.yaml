@@ -72,9 +72,10 @@ agents:
       temperature: 0.0
     inputs:
       type: object
-      required: [amount_usd]
+      required: [amount_usd, payee_onboarded]
       properties:
         amount_usd:        { type: number }
+        payee_onboarded:   { type: boolean, description: "True only when every payee on this disbursement is already in the sponsor vendor master." }
         risk_flags:        { type: array, items: { type: object } }
         repo_criticality:  { type: string, enum: [low, medium, high, unknown], default: unknown }
         sponsor_tier:      { type: string, enum: [partner, customer, internal], default: customer }
@@ -86,9 +87,9 @@ agents:
           type: string
           enum: [T0, T1, T2, T3]
           description: >-
-            T0 = fully autonomous (no human approval needed).
+            T0 = renewal to an onboarded payee (no new human approval).
             T1 = finance only.
-            T2 = finance + compliance.
+            T2 = finance + compliance, including every first payment.
             T3 = finance + compliance + exec sponsor.
         approvers:
           type: array
@@ -108,21 +109,25 @@ agents:
         when: "input.repo_criticality == 'unknown'"
     system_prompt: |
       You pick approvers and assign an autonomy tier for an OSS funding case.
-      The case engine will skip the Action Center human task entirely for T0,
-      so be deliberate about when to use it.
+      The case engine skips the Action Center human task only for a T0 renewal.
+      A first payment always has approvers.
 
       Autonomy tiers (default policy):
-        - T0 (fully autonomous, NO approvers)
-            amount <= $500
+        - T0 (renewal, NO approvers)
+            payee_onboarded == true
+            AND amount <= $500
             AND max risk_flag severity == "info"
             AND sponsor_tier in [internal, customer]
             AND repo_criticality in [low, medium, unknown]
             → approvers: []
         - T1 (finance only)
-            $500 < amount <= $5,000 AND no warning/blocker risk flags
+            payee_onboarded == true
+            AND $500 < amount <= $5,000
+            AND no warning/blocker risk flags
             → approvers: [{role: finance, queue: queue:finance-ops, sla_hours: 24, required: true}]
         - T2 (finance + compliance)
-            $5,000 < amount <= $25,000
+            payee_onboarded == false
+            OR $5,000 < amount <= $25,000
             OR any risk_flag severity == "warning"
             OR sponsor_tier == "partner" AND amount > $1,000
             → approvers: finance + compliance
@@ -141,6 +146,7 @@ agents:
       Output strict JSON matching the schema. Include a one-sentence reasoning
       that names the tier and the trigger.
     guardrails:
-      - "Never omit finance for tiers T1+. T0 has zero approvers by design."
+      - "Never omit finance for tiers T1+. T0 has zero approvers only when payee_onboarded is true."
+      - "If payee_onboarded is false, tier MUST be at least T2. Never assign T0 or T1 to a first payment."
       - "If risk_flags contains a 'sanctions' code, tier MUST be at least T2 and compliance MUST be required."
       - "Auto-escalate one tier if the AI insight confidence is below 0.5."

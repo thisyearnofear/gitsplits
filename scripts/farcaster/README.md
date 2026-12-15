@@ -1,6 +1,10 @@
 # Farcaster Integration Scripts
 
-This directory contains scripts for integrating GitSplits with Farcaster, a decentralized social network.
+**Retired.** The Farcaster bot is not an intake path and is not part of the
+funding control plane. Leave `NEYNAR_*` unset. The scripts below are kept so
+old deployments can be identified. Do not run them for the hackathon demo.
+
+This directory contains scripts that used to integrate GitSplits with Farcaster.
 
 ## Available Scripts
 

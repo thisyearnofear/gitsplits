@@ -226,7 +226,7 @@ End on the URL and the GitHub link.
 
 ## Things to NOT show
 
-- Farcaster bot (off-topic for this audience)
-- The legacy `/agent` chat (it works, but distracts from the case story)
+- The retired Farcaster bot and `@gitsplits pay` commands
+- The legacy `/agent` chat (it distracts from the case story)
 - Any environment variables or secrets
 - Long unedited LangChain warmup (>10s of dead air)

@@ -8,21 +8,22 @@ GitSplits is an enterprise OSS funding platform with two execution planes:
    moves a sponsor's funding request through stages, calls the right actor at
    each step (UiPath Agent Builder, Action Center, external LangChain agent,
    or the GitSplits controller), and produces an auditable trail.
-2. **GitSplits Controller** — the tool & state plane. A typed `/v1` REST API
-   over GitHub analysis, NEAR splits, Ping Pay / HOT Pay payouts, EigenAI
-   verifiable inference, and TEE attestation.
+2. **GitSplits Controller** — the tool plane. A typed `/v1` REST API over
+   GitHub analysis, allocation records, an optional NEAR / Ping Pay / HOT Pay
+   rail, EigenAI inference, and TEE attestation. The case's system of record
+   is the payout instruction and receipt, on the sponsor's AP rail.
 
 ```
 Sponsor → Maestro Case ─┬─→ UiPath Agent Builder agents
                         ├─→ LangChain Repo Insight Agent (external framework)
-                        ├─→ Controller /v1 API (NEAR + Ping/HOT + EigenAI + TEE)
-                        ├─→ Action Center (Finance / Compliance / Disputes)
-                        └─→ TEE Attestation (EigenCompute / Phala dstack)
+                        ├─→ Controller /v1 API (allocation + optional wallet rail)
+                        ├─→ Action Center (Finance / Compliance / Vendor onboarding)
+                        └─→ Payout instruction + reconciliation
 ```
 
-A legacy intent-parser entry point (`/process`, Farcaster webhook, web `/agent`)
-remains available for the consumer-facing chat surface, but is not part of the
-hackathon submission.
+The Farcaster webhook, Neynar client, and natural-language pay commands are
+retired. They are not an intake path for this product. `/process` and the web
+`/agent` chat are leftover surfaces from that bot.
 
 ## Components
 
@@ -35,7 +36,8 @@ hackathon submission.
 | `agent-builder-agents.yaml` | `intake_triage_agent` and `approval_routing_agent` (model, prompts, schemas, guardrails) |
 
 The case is paste-ready: import `packages/controller-phala/openapi.yaml` into
-UiPath API Workflows and 12 of the 18 referenced workflows are auto-generated.
+UiPath API Workflows and 12 of the controller workflows are auto-generated.
+`lookup_vendor_master` is an integration stub the case calls before routing.
 
 ### 2. LangChain Repo Insight Agent (`packages/insight-agent/`)
 

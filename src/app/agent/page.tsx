@@ -1014,7 +1014,7 @@ export default function AgentPage() {
           {/* Tips */}
           <div className="mt-8 p-4 bg-primary/5 rounded-lg border border-primary/20">
             <p className="text-sm text-foreground">
-              <strong>💡 Tip:</strong> You can also interact with the agent on X (Twitter) by mentioning @gitsplits or through Farcaster! COMING SOON
+              <strong>Tip:</strong> Funding requests run as a Maestro case. This chat is a retired surface.
             </p>
           </div>
         </div>

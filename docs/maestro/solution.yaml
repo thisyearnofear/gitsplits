@@ -45,7 +45,8 @@ solution:
       source: docs/maestro/agent-builder-agents.yaml#approval_routing_agent
       description: >-
         Native UiPath agent that assigns the autonomy tier (T0–T3) and picks
-        approvers. T0 short-circuits the human approval task in the case.
+        approvers. T0 short-circuits human approval only for a renewal to a
+        payee already in the vendor master.
 
     - key: api-workflows-controller
       kind: api_workflows
@@ -68,10 +69,10 @@ solution:
     - key: api-workflows-integrations
       kind: api_workflows
       source: docs/maestro/api-workflows.yaml#integrations
-      count: 4
+      count: 5
       description: >-
         Integration Service stubs: send_verification_email, sanctions_screen,
-        notify_sponsor, verify_receipts.
+        lookup_vendor_master, notify_sponsor, verify_receipts.
 
   # ------------------------------------------------------------------
   # Solution-level resources (Assets, Queues, Connections)

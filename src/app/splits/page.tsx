@@ -40,7 +40,6 @@ type OutreachBundle = {
   verifyUrl: string;
   dmText: string;
   tweetText: string;
-  castText: string;
   githubIssueUrl: string | null;
   prCommentTemplate: string;
 };
@@ -465,9 +464,7 @@ export default function SplitsPage() {
       `Hi @${selectedContributor}, we are distributing contributor rewards for ${repoPath}. ` +
       `Please verify your GitHub + NEAR wallet so you can claim payouts: ${absoluteVerifyUrl}`;
     const tweetText =
-      `@${selectedContributor} please verify your GitHub + NEAR wallet for ${repoPath} payouts: ${absoluteVerifyUrl}`;
-    const castText =
-      `@${selectedContributor} verifying wallet for ${repoPath} lets you claim GitSplits payouts: ${absoluteVerifyUrl}`;
+      `@${selectedContributor} please verify your GitHub identity for ${repoPath} payouts: ${absoluteVerifyUrl}`;
 
     const issueBody =
       `We are preparing contributor payouts for \`${repoPath}\`.\n\n` +
@@ -486,7 +483,6 @@ export default function SplitsPage() {
       verifyUrl: absoluteVerifyUrl,
       dmText,
       tweetText,
-      castText,
       githubIssueUrl,
       prCommentTemplate,
     };
@@ -1826,13 +1822,6 @@ export default function SplitsPage() {
                             rel="noreferrer"
                           >
                             <Button type="button" variant="outline" size="sm">Tweet Draft</Button>
-                          </a>
-                          <a
-                            href={`https://warpcast.com/~/compose?text=${encodeURIComponent(outreach.castText)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            <Button type="button" variant="outline" size="sm">Farcaster Draft</Button>
                           </a>
                         </div>
                         <div className="flex flex-wrap gap-2">

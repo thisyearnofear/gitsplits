@@ -2,55 +2,55 @@
 
 > **UiPath AgentHack 2026 — Track 1: Maestro Case** submission.
 >
-> End-to-end agentic orchestration for sponsoring open-source contributors:
-> intake → AI-driven repo analysis → contributor verification → compliance & approval →
-> on-chain split creation → multi-rail payout → TEE-attested reconciliation. Built on
-> the UiPath Platform with external LangChain agents and a TEE-attested execution
-> service. Scaffolded with Claude Code (UiPath for Coding Agents).
+> The control plane for an enterprise open-source funding program:
+> intake → dependency-weighted analysis → vendor-master check → sanctions & tiered approval →
+> payout instruction → reconciliation. Built on the UiPath Platform with external LangChain
+> agents. A wallet rail is optional. Scaffolded with Claude Code (UiPath for Coding Agents).
 
 ---
 
 ## What this is
 
-Open-source software underwrites the global economy and almost nobody pays for it.
-Log4j cost $90B+, OpenSSL ran on one unpaid developer until Heartbleed, xz-utils
-showed what happens when burnt-out maintainers hand over the keys. Every Fortune
-500 with a serious dependency tree wants to fund OSS the way they fund vendors —
-with case workflows, approval matrices, sanctions screening, and audit trails.
-
-GitSplits turns "we should pay the maintainers of [critical dependency]" into a
-fully orchestrated, auditable case:
+Companies that depend on open source already know they should pay maintainers.
+The missing product is the operating system for that program: a case file finance
+and compliance can sign. GitSplits is that control plane. A request becomes a
+retainer for a project or a named maintainer, sized by dependency usage and
+criticality, paid on the sponsor's existing accounts-payable rail.
 
 1. A sponsor submits a funding request (email, web form, Slack).
 2. A UiPath **Maestro Case** routes it through stages — repo analysis, verification,
-   sanctions screening, approval, split creation, payout, reconciliation.
+   vendor-master lookup, sanctions screening, approval, allocation, payout, reconciliation.
 3. Each stage calls the right actor: **Agent Builder** agents handle intake triage and
-   approval routing, an external **LangChain** agent does multi-step repo reasoning,
-   the **GitSplits controller** writes splits on NEAR and disburses via Ping Pay / HOT
-   Pay, and **Action Center** holds humans accountable at the right decision points.
-4. The case closes with a TEE-signed attestation, EigenAI explorer link, and full
-   audit trail — the exact evidence finance and compliance need.
+   approval routing, an external **LangChain** agent reasons over usage, criticality, and
+   risk flags, the **GitSplits controller** records the allocation and payout instruction,
+   and **Action Center** holds humans accountable at the right decision points.
+4. The case closes with the payout receipt on the case timeline. A TEE signature can
+   sit beside that receipt as extra evidence. The artifact finance files is the case export.
+
+The system of record for the money is ACH, wire, Open Collective, or Polar. The
+controller can still execute an optional wallet rail (NEAR, Ping Pay, HOT Pay) when
+the payee record asks for it. The Farcaster bot and `@gitsplits pay` chat commands
+are retired.
 
 **Agents autonomous where appropriate, humans accountable for high-impact decisions.**
 The Approval Routing Agent assigns one of four autonomy tiers per request:
 
 | Tier | Trigger | Human approvers |
 |---|---|---|
-| T0 | ≤ $500, no risk flags | **None** — closes in <5 min, fully autonomous |
-| T1 | $501–$5,000 | 1 finance signature |
-| T2 | $5,001–$25,000 or warning flag | finance + compliance |
+| T0 | ≤ $500 renewal, payee already in the vendor master, no risk flags | **None** |
+| T1 | $501–$5,000, payee onboarded | 1 finance signature |
+| T2 | $5,001–$25,000, a warning flag, or any **first payment** | finance + compliance |
 | T3 | > $25,000, high-criticality repo, or blocker flag | finance + compliance + exec sponsor |
 
-Sanctions hits, contributor disputes, and payout failures always escalate to a
-human regardless of tier. See [HACKATHON.md → Autonomy profile](docs/HACKATHON.md#autonomy-profile--agents-where-appropriate-humans-where-it-matters)
-for the rationale.
+Sanctions hits, first-time payees, maintainer disputes, and payout failures always
+escalate to a human. See [HACKATHON.md → Autonomy profile](docs/HACKATHON.md#autonomy-profile--agents-where-appropriate-humans-where-it-matters).
 
 ```
 Sponsor → Maestro Case ─┬─→ Intake Triage Agent (UiPath Agent Builder)
                         ├─→ LangChain Repo Insight Agent (external framework)
-                        ├─→ GitSplits Controller v1 API (NEAR + Ping/HOT + EigenAI)
+                        ├─→ GitSplits Controller v1 API (allocation + optional wallet rail)
                         ├─→ Action Center (Finance / Compliance / Disputes)
-                        └─→ TEE Attestation (EigenCompute / Phala dstack)
+                        └─→ Payout instruction + case reconciliation
 ```
 
 ## UiPath components used
@@ -68,8 +68,8 @@ Sponsor → Maestro Case ─┬─→ Intake Triage Agent (UiPath Agent Builder)
 | Component | Role | Code |
 |---|---|---|
 | **LangChain Repo Insight Agent** | Multi-step reasoning (fetch → AI quality scores → critique → recommend). Counts toward the "external framework" judging note. | `packages/insight-agent/` |
-| **GitSplits Controller** | Typed v1 REST API wrapping GitHub, NEAR, Ping Pay, HOT Pay, EigenAI, and TEE attestation. | `packages/controller-phala/` |
-| **NEAR Smart Contract** | Splits registry, verification mapping, pending claims. | `contracts/near/` |
+| **GitSplits Controller** | Typed v1 REST API wrapping GitHub analysis, allocation records, an optional NEAR / Ping Pay / HOT Pay rail, EigenAI, and TEE attestation. | `packages/controller-phala/` |
+| **NEAR Smart Contract** | Optional splits registry, verification mapping, pending claims. Used when a payee selects the wallet rail. | `contracts/near/` |
 | **EigenAI deTERMinal** | Attested AI inference; signature attached to every analysis. | Called from controller `/v1/repo/insight` |
 | **EigenCompute / Phala dstack** | TEE runtime that signs the final case attestation. | `packages/controller-phala/Dockerfile.eigen` |
 
@@ -123,9 +123,9 @@ python -m insight_agent.server  # serves /insight/recommend on :8088
 | [**ARCHITECTURE.md**](docs/ARCHITECTURE.md) | System design including the Maestro orchestration layer |
 | [**DEMO_SCRIPT.md**](docs/DEMO_SCRIPT.md) | 5-minute demo storyboard + links to the silent reference recordings in `docs/demo/` |
 | [**SETUP.md**](docs/SETUP.md) | Developer setup, deployment, contract details |
-| [**GUIDE.md**](docs/GUIDE.md) | Commands and end-user usage reference |
+| [**GUIDE.md**](docs/GUIDE.md) | How a sponsor runs a funding case |
 | [**PHALA_CUTOVER_RUNBOOK.md**](docs/PHALA_CUTOVER_RUNBOOK.md) | Staged migration from Hetzner runtime to Phala dstack |
-| [**PLATFORM.md**](docs/PLATFORM.md) | Roadmap |
+| [**PLATFORM.md**](docs/PLATFORM.md) | Control-plane roadmap |
 | [**LABS_ACCESS_REQUEST.md**](docs/LABS_ACCESS_REQUEST.md) | Draft answers for the UiPath Labs access form |
 | [`docs/maestro/solution.yaml`](docs/maestro/solution.yaml) | `.uipx` solution manifest — projects, assets, queues, deploy configs, `uip solution` CLI lifecycle |
 | [`docs/maestro/*.yaml`](docs/maestro) | Paste-ready case/workflow/agent definitions |

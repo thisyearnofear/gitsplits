@@ -107,7 +107,7 @@ The Agent exposes several endpoints for health monitoring:
 Since it is a monolith, updates are atomic:
 1. Pull latest code.
 2. `docker-compose up --build -d agent`.
-3. The Agent will restart and resume its social polling (Farcaster) immediately.
+3. The Agent will restart and resume serving the `/v1` API immediately. The Farcaster poller is retired and stays off when Neynar env vars are unset.
 
 ### Updating the Frontend
 The frontend is decoupled and can be updated independently. It communicates with the Agent via the `CONTROLLER_URL` environment variable.

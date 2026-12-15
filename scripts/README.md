@@ -8,7 +8,7 @@ This directory contains scripts for deploying, managing, and testing the GitSpli
 - `server/`: Scripts for managing and interacting with the GitSplits server
 - `worker/`: Scripts for managing and running the GitSplits worker agent
 - `twitter/`: Scripts for working with Twitter API and authentication
-- `farcaster/`: Scripts for working with Farcaster integration
+- `farcaster/`: Retired. The Farcaster bot is not part of the product.
 - `near/`: Scripts for working with NEAR blockchain and Crosspost integration
 - `crosspost-tests/`: Scripts for testing Crosspost integration for Twitter posting
 - `twitter-tests/`: Test scripts for various Twitter functionality

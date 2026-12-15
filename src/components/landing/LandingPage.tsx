@@ -315,7 +315,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             className="inline-flex items-center gap-2 bg-white/60 dark:bg-white/10 backdrop-blur-sm border border-blue-200 dark:border-blue-800 rounded-full px-4 py-1.5 text-sm text-blue-700 dark:text-blue-300 mb-6"
           >
             <Shield className="w-4 h-4" />
-            <span>Running on EigenCompute for cryptographic transparency</span>
+            <span>Funding control plane for an open-source program office</span>
           </motion.div>
 
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-gray-900 dark:text-white mb-6 tracking-tighter leading-[0.9]">
@@ -326,14 +326,14 @@ const LandingPage: React.FC<LandingPageProps> = ({
           </h1>
 
           <p className="text-xl md:text-2xl font-medium text-gray-600 dark:text-gray-300 mb-6 max-w-2xl mx-auto leading-tight">
-            Enterprise OSS funding orchestrated on UiPath Maestro. Agents handle the routine,
-            humans approve only what matters, every payout is TEE-attested for audit.
+            Enterprise OSS funding orchestrated on UiPath Maestro. Renewals to a known
+            payee can clear on their own. A first payment waits for finance and compliance.
           </p>
 
           <p className="text-sm text-gray-500 dark:text-gray-400 mb-8 max-w-lg mx-auto">
             <Shield className="w-4 h-4 inline mr-1 text-blue-600 dark:text-blue-400" />
             7 stages · 5 exception lanes · 4 autonomy tiers —
-            <span className="text-blue-600 dark:text-blue-400"> ~80% of requests close without paging a human</span>
+            <span className="text-blue-600 dark:text-blue-400"> T0 is a renewal, a new payee always gets a human</span>
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
@@ -774,16 +774,7 @@ const LandingPage: React.FC<LandingPageProps> = ({
             </a>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Built by{" "}
-            <a
-              href="https://warpcast.com/papa"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 dark:text-blue-400 hover:underline"
-            >
-              papa
-            </a>
-            {" "}on EigenCompute & NEAR
+            Built by papa
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
             © {new Date().getFullYear()} Gitsplits. All rights reserved.

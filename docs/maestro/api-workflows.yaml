@@ -148,9 +148,19 @@ workflows:
     group: integrations
     connection: null
     notes: >-
-      Use any sanctions-screening API (e.g. Chainalysis, TRM Labs). Input: wallet list.
-      Output: { hits: [{wallet, list, severity}], cleared: [...] }. Hits drive the
+      Screen payees against the sponsor's sanctions vendor (the same one used
+      for other vendor onboarding). Input: payee identities from the case.
+      Output: { hits: [{payee, list, severity}], cleared: [...] }. Hits drive the
       `compliance_blocked` exception lane.
+
+  - key: lookup_vendor_master
+    group: integrations
+    connection: null
+    notes: >-
+      Look up whether every payee on this disbursement already has a vendor
+      record for this sponsor (tax form on file, payment instructions captured).
+      Output: { payee_onboarded: boolean }. False forces the routing agent to
+      T2 so a human completes beneficiary onboarding before any payout task.
 
   - key: notify_sponsor
     group: integrations

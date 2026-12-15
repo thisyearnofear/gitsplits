@@ -3,6 +3,11 @@
 This is the operator's guide for taking the GitSplits codebase and standing
 the solution up inside UiPath Automation Cloud for the hackathon demo.
 
+The case is the funding control plane: T0 auto-approves only when
+`payee_onboarded` is true. The payout task records an instruction on the
+sponsor's AP rail. The controller's wallet tools run only when the payee
+record selects that rail. Do not demo the retired Farcaster bot.
+
 The case design itself (stages, transitions, exception lanes, agent prompts,
 workflow inputs) lives in `docs/maestro/*.yaml`. Those files are the
 specification — this document is the *how to put them into UiPath*.
